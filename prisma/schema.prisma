@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  subscriptions Subscription[]
+  usageRecords  UsageRecord[]
+}
+
+model Plan {
+  id                 Int            @id @default(autoincrement())
+  name               String
+  monthlyQuota       Int
+  extraChargePerUnit Decimal
+  subscriptions      Subscription[]
+}
+
+model Subscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  planId    Int
+  plan      Plan     @relation(fields: [planId], references: [id])
+  startDate DateTime
+  isActive  Boolean  @default(true)
+}
+
+model UsageRecord {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  usedUnits  Int
+  createdAt  DateTime @default(now())
+}
